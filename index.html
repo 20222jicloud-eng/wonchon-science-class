@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리들의 신나는 과학 교실</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 구글 폰트: 귀여운 제목용 '주아(Jua)' & 가독성 좋은 'Noto Sans KR' -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(180deg, #E0F2FE 0%, #F0F9FF 50%, #E0F7FA 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+
+        /* 둥실둥실 떠다니는 배경 과학 캐릭터 애니메이션 */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-14px) rotate(4deg); }
+        }
+        @keyframes floatReverse {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(12px) rotate(-5deg); }
+        }
+        .animate-float-1 { animation: floatSlow 5s ease-in-out infinite; }
+        .animate-float-2 { animation: floatReverse 6s ease-in-out infinite; }
+        .animate-float-3 { animation: floatSlow 7s ease-in-out infinite 1s; }
+
+        /* 카드 호버 시 통통 튀는 효과 */
+        .science-card {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .science-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(56, 189, 248, 0.22), 0 8px 10px -6px rgba(56, 189, 248, 0.15);
+        }
+        .science-card:active {
+            transform: scale(0.98);
+        }
+
+        /* 말풍선 꼬리 */
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: #ffffff transparent transparent transparent;
+        }
+
+        /* 비밀번호 틀렸을 때 흔들림 애니메이션 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+    </style>
+</head>
+<body class="relative text-slate-700 selection:bg-sky-200 selection:text-sky-900">
+
+    <!-- 배경에 떠다니는 귀여운 과학 SVG 일러스트 장식 -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-70">
+        <!-- 웃고 있는 플라스크 (좌측 상단) -->
+        <svg class="w-24 h-24 md:w-32 md:h-32 absolute top-8 left-4 md:left-12 animate-float-1" viewBox="0 0 120 120" fill="none">
+            <path d="M45 20H75M50 20V45L25 90C22 96 26 104 33 104H87C94 104 98 96 95 90L70 45V20" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="#FFFFFF"/>
+            <path d="M33 78L27 90C25 94 28 100 33 100H87C92 100 95 94 93 90L87 78H33Z" fill="#BAE6FD"/>
+            <circle cx="52" cy="85" r="3" fill="#0284C7"/>
+            <circle cx="68" cy="85" r="3" fill="#0284C7"/>
+            <path d="M57 89C58.5 91 61.5 91 63 89" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="46" cy="88" r="3.5" fill="#F472B6" opacity="0.6"/>
+            <circle cx="74" cy="88" r="3.5" fill="#F472B6" opacity="0.6"/>
+            <circle cx="60" cy="62" r="4" fill="#7DD3FC"/>
+            <circle cx="54" cy="48" r="3" fill="#BAE6FD"/>
+        </svg>
+
+        <!-- 귀여운 로켓 (우측 상단) -->
+        <svg class="w-24 h-24 md:w-36 md:h-36 absolute top-14 right-4 md:right-16 animate-float-2" viewBox="0 0 120 120" fill="none">
+            <path d="M60 15C60 15 85 35 85 70C85 82 78 90 78 90H42C42 90 35 82 35 70C35 35 60 15 60 15Z" fill="#FFFFFF" stroke="#60A5FA" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M60 15C60 15 73 26 79 42H41C47 26 60 15 60 15Z" fill="#F87171"/>
+            <circle cx="60" cy="60" r="12" fill="#E0F2FE" stroke="#60A5FA" stroke-width="4"/>
+            <path d="M35 72L20 88L38 86" fill="#FBBF24" stroke="#F59E0B" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M85 72L100 88L82 86" fill="#FBBF24" stroke="#F59E0B" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M50 92L60 108L70 92" fill="#FB923C"/>
+        </svg>
+
+        <!-- 토성 행성 (좌측 하단) -->
+        <svg class="w-28 h-28 md:w-36 md:h-36 absolute bottom-20 left-6 md:left-16 animate-float-3" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="28" fill="#FDE047" stroke="#EAB308" stroke-width="4"/>
+            <ellipse cx="60" cy="60" rx="50" ry="14" transform="rotate(-20 60 60)" stroke="#38BDF8" stroke-width="6" fill="none"/>
+            <circle cx="52" cy="56" r="2.5" fill="#854D0E"/>
+            <circle cx="68" cy="56" r="2.5" fill="#854D0E"/>
+            <path d="M57 62C59 64 61 64 63 62" stroke="#854D0E" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+
+        <!-- 원자 기호 (우측 하단) -->
+        <svg class="w-24 h-24 md:w-32 md:h-32 absolute bottom-24 right-8 md:right-20 animate-float-1" viewBox="0 0 120 120" fill="none">
+            <ellipse cx="60" cy="60" rx="45" ry="16" transform="rotate(30 60 60)" stroke="#7DD3FC" stroke-width="4"/>
+            <ellipse cx="60" cy="60" rx="45" ry="16" transform="rotate(-30 60 60)" stroke="#7DD3FC" stroke-width="4"/>
+            <ellipse cx="60" cy="60" rx="45" ry="16" transform="rotate(90 60 60)" stroke="#7DD3FC" stroke-width="4"/>
+            <circle cx="60" cy="60" r="10" fill="#34D399"/>
+        </svg>
+    </div>
+
+    <!-- =========================================================================
+         VIEW 1: 첫 화면 (출입 게이트웨이 로그인 페이지)
+    ========================================================================= -->
+    <section id="gateway-view" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-8">
+        <!-- 중앙 정돈된 출입 카드 -->
+        <div id="gateway-card" class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-[2rem] shadow-2xl border-4 border-white p-7 sm:p-9 transition-all">
+            
+            <!-- 상단 캐릭터 & 제목 -->
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-sky-100 border-4 border-sky-200 text-4xl shadow-inner mb-3 animate-bounce" style="animation-duration: 3s;">
+                    🧑‍🔬
+                </div>
+                <h1 id="gateway-title" class="font-jua text-3xl sm:text-4xl text-sky-900 tracking-wide">
+                    우리들의 신나는 과학 교실 🔬
+                </h1>
+                <p class="text-sky-600 font-medium text-sm sm:text-base mt-2">
+                    환영합니다! 교실에 들어가려면 입장 방법을 선택해 주세요.
+                </p>
+            </div>
+
+            <!-- 학생 입장 / 선생님 입장 선택 탭 UI -->
+            <div class="grid grid-cols-2 gap-2 p-1.5 bg-sky-100/80 rounded-2xl mb-6 border border-sky-200/70">
+                <button type="button" id="tab-student" onclick="switchGatewayRole('student')"
+                    class="py-3 px-3 rounded-xl font-jua text-lg transition-all flex items-center justify-center gap-1.5 bg-white text-sky-700 shadow-md">
+                    <span>🎒</span>
+                    <span>학생 입장</span>
+                </button>
+                <button type="button" id="tab-teacher" onclick="switchGatewayRole('teacher')"
+                    class="py-3 px-3 rounded-xl font-jua text-lg transition-all flex items-center justify-center gap-1.5 text-sky-600/80 hover:text-sky-800">
+                    <span>👩‍🏫</span>
+                    <span>선생님 입장</span>
+                </button>
+            </div>
+
+            <!-- 입장 비밀번호 입력 폼 -->
+            <form onsubmit="handleGatewayLogin(event)" class="space-y-4">
+                <div>
+                    <label id="gateway-input-label" for="gateway-password" class="block text-sm font-bold text-slate-700 mb-2 text-center">
+                        우리 반 과학실 출입 비밀번호를 입력해 주세요
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="gateway-password" maxlength="12" autocomplete="off" required
+                            placeholder="비밀번호 4자리"
+                            class="w-full text-center text-2xl tracking-[0.25em] font-bold px-4 py-3.5 rounded-2xl border-2 border-sky-200 bg-sky-50/50 focus:bg-white focus:border-sky-500 focus:outline-none transition">
+                    </div>
+                </div>
+
+                <!-- 비밀번호 오류 안내 메시지 -->
+                <div id="gateway-error" class="hidden bg-rose-50 border border-rose-200 text-rose-600 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl text-center">
+                    앗! 비밀번호가 살짝 달라요. 다시 한 번 확인해 볼까요? 🔍
+                </div>
+
+                <button type="submit" id="gateway-submit-btn"
+                    class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-jua text-xl shadow-lg shadow-sky-200 transition transform active:scale-98 flex items-center justify-center gap-2">
+                    <span>과학 교실 문 열기</span>
+                    <span>🚀</span>
+                </button>
+            </form>
+
+            <!-- 하단 안내 문구 -->
+            <div class="mt-6 pt-4 border-t border-slate-100 text-center">
+                <p id="gateway-hint" class="text-xs text-slate-400">
+                    💡 비밀번호를 잊어버렸다면 과학 선생님께 여쭤보세요!
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         VIEW 2: 교실 내부 메인 화면
+    ========================================================================= -->
+    <div id="classroom-view" class="hidden relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col min-h-screen">
+        
+        <!-- 최상단 유틸리티 바 (출입 화면으로 나가기) -->
+        <div class="flex items-center justify-between mb-2">
+            <div class="inline-flex items-center gap-1.5 bg-white/80 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-sky-200 text-xs sm:text-sm font-bold text-sky-700 shadow-sm">
+                <span id="current-role-badge">🎒 학생 접속 중</span>
+            </div>
+            <button type="button" onclick="logoutToGateway()"
+                class="bg-white/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 font-bold text-xs sm:text-sm px-4 py-2 rounded-full shadow-sm border border-sky-200 hover:border-rose-200 transition flex items-center gap-1.5">
+                <span>🚪</span>
+                <span>나가기</span>
+            </button>
+        </div>
+
+        <!-- 상단 헤더 영역 -->
+        <header class="text-center mb-8 pt-1">
+            <!-- 마스코트 & 말풍선 -->
+            <div class="inline-flex flex-col items-center mb-3">
+                <div class="speech-bubble relative bg-white px-4 py-1.5 rounded-full shadow-sm border-2 border-sky-200 text-sky-700 font-jua text-sm md:text-base mb-3">
+                    안녕! 오늘도 재미있게 실험하고 탐구해 보자! ✨
+                </div>
+                <div class="w-20 h-20 bg-white rounded-full shadow-md border-4 border-sky-300 flex items-center justify-center text-4xl animate-bounce" style="animation-duration: 3s;">
+                    🧑‍🔬
+                </div>
+            </div>
+
+            <!-- 홈페이지 메인 제목 -->
+            <div class="flex items-center justify-center gap-2 flex-wrap">
+                <h1 id="site-title" class="font-jua text-3xl sm:text-4xl md:text-5xl text-sky-900 tracking-wide drop-shadow-sm">
+                    우리들의 신나는 과학 교실 🔬
+                </h1>
+                <!-- 선생님 모드일 때만 보이는 제목 수정 버튼 -->
+                <button id="edit-title-btn" onclick="openTitleModal()" class="hidden bg-amber-400 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full shadow transition flex items-center gap-1">
+                    ✏️ 제목 수정
+                </button>
+            </div>
+            <p class="mt-2 text-sky-700 font-medium text-sm sm:text-base md:text-lg">
+                궁금한 카드를 톡! 눌러서 오늘의 과학 수업 사이트로 이동해 보세요!
+            </p>
+        </header>
+
+        <!-- 학년별 필터 탭 네비게이션 -->
+        <nav aria-label="학년 선택" class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8">
+            <button onclick="filterCategory('전체')" data-cat="전체" class="cat-btn active font-jua text-base sm:text-lg px-5 py-2.5 rounded-full shadow-md border-2 transition-all bg-sky-500 text-white border-sky-500 scale-105">
+                🌈 전체 보기
+            </button>
+            <button onclick="filterCategory('3학년')" data-cat="3학년" class="cat-btn font-jua text-base sm:text-lg px-5 py-2.5 rounded-full shadow-sm border-2 transition-all bg-white text-sky-700 border-sky-200 hover:bg-sky-50">
+                🌱 3학년
+            </button>
+            <button onclick="filterCategory('4학년')" data-cat="4학년" class="cat-btn font-jua text-base sm:text-lg px-5 py-2.5 rounded-full shadow-sm border-2 transition-all bg-white text-sky-700 border-sky-200 hover:bg-sky-50">
+                🧲 4학년
+            </button>
+            <button onclick="filterCategory('5학년')" data-cat="5학년" class="cat-btn font-jua text-base sm:text-lg px-5 py-2.5 rounded-full shadow-sm border-2 transition-all bg-white text-sky-700 border-sky-200 hover:bg-sky-50">
+                🧪 5학년
+            </button>
+            <button onclick="filterCategory('6학년')" data-cat="6학년" class="cat-btn font-jua text-base sm:text-lg px-5 py-2.5 rounded-full shadow-sm border-2 transition-all bg-white text-sky-700 border-sky-200 hover:bg-sky-50">
+                🚀 6학년
+            </button>
+            <button onclick="filterCategory('과학놀이')" data-cat="과학놀이" class="cat-btn font-jua text-base sm:text-lg px-5 py-2.5 rounded-full shadow-sm border-2 transition-all bg-white text-sky-700 border-sky-200 hover:bg-sky-50">
+                🎮 과학놀이
+            </button>
+        </nav>
+
+        <!-- 선생님 모드 전용 상단 컨트롤 바 (평소엔 숨김) -->
+        <div id="teacher-bar" class="hidden mb-6 bg-amber-50 border-2 border-amber-300 rounded-3xl p-4 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">👩‍🏫</span>
+                <div>
+                    <h2 class="font-jua text-lg text-amber-900">선생님 관리 모드 작동 중!</h2>
+                    <p class="text-xs text-amber-800">새 수업 링크를 추가하거나 기존 카드를 수정·삭제할 수 있습니다.</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openAddModal()" class="bg-sky-500 hover:bg-sky-600 text-white font-jua text-base px-5 py-2.5 rounded-full shadow transition flex items-center gap-1.5">
+                    ➕ 새 수업 링크 추가하기
+                </button>
+                <button onclick="exitTeacherMode()" class="bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm px-4 py-2.5 rounded-full shadow transition">
+                    🔒 학생 모드로 돌아가기
+                </button>
+            </div>
+        </div>
+
+        <!-- 링크 카드 그리드 영역 -->
+        <main id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 flex-1">
+            <!-- 자바스크립트로 카드들이 이곳에 생성됩니다 -->
+        </main>
+
+        <!-- 빈 상태 안내 (해당 학년에 링크가 없을 때) -->
+        <div id="empty-state" class="hidden flex-1 flex flex-col items-center justify-center py-16 text-center bg-white/75 backdrop-blur-sm rounded-3xl border-2 border-dashed border-sky-200 mb-12">
+            <div class="text-6xl mb-4">🔭</div>
+            <h3 class="font-jua text-2xl text-sky-800 mb-2">아직 등록된 수업 자료가 없어요!</h3>
+            <p class="text-slate-500 text-sm sm:text-base">선생님께서 곧 재미있는 과학 사이트를 올려주실 거예요.</p>
+        </div>
+
+        <!-- 하단 푸터 & 선생님 관리 버튼 -->
+        <footer class="mt-auto pt-6 pb-4 border-t border-sky-200/70 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-sky-700/80">
+            <div class="flex items-center gap-2">
+                <span>🔬 즐겁고 안전한 초등 과학 시간</span>
+                <span id="storage-status" class="text-xs bg-white/80 px-2.5 py-0.5 rounded-full border border-sky-200 text-sky-600">
+                    준비 완료
+                </span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="teacher-toggle-btn" onclick="handleTeacherButtonClick()" class="bg-white/95 hover:bg-white text-sky-800 font-bold px-5 py-2.5 rounded-full shadow-md border-2 border-sky-200 hover:border-sky-400 transition flex items-center gap-2">
+                    <span>👩‍🏫</span>
+                    <span id="teacher-btn-text">선생님 관리</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== 모달 창들 (인앱 모달) ==================== -->
+
+    <!-- 1. 선생님 비밀번호 확인 모달 (교실 내부에서 관리자 전환 시) -->
+    <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-sky-200">
+            <div class="text-center mb-4">
+                <div class="w-14 h-14 bg-sky-100 text-3xl rounded-full flex items-center justify-center mx-auto mb-2">🔐</div>
+                <h3 class="font-jua text-2xl text-sky-900">선생님 확인</h3>
+                <p class="text-sm text-slate-500 mt-1">링크를 추가하거나 수정하려면 선생님 비밀번호를 입력하세요.</p>
+            </div>
+            <form onsubmit="verifyPin(event)">
+                <input type="password" id="pin-input" maxlength="12" placeholder="비밀번호 입력" required
+                    class="w-full text-center text-2xl tracking-widest font-bold px-4 py-3 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none mb-2">
+                <p id="pin-error" class="hidden text-center text-xs text-rose-500 font-bold mb-3">비밀번호가 맞지 않습니다. 다시 확인해 주세요!</p>
+                <div class="flex gap-2 mt-4">
+                    <button type="button" onclick="closeModal('pin-modal')" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition">취소</button>
+                    <button type="submit" class="flex-1 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-jua text-lg shadow transition">확인</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. 새 수업 링크 추가 / 수정 모달 -->
+    <div id="add-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-sky-200 my-8">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="modal-form-title" class="font-jua text-2xl text-sky-900 flex items-center gap-2">✨ 새 수업 링크 올리기</h3>
+                <button type="button" onclick="closeModal('add-modal')" class="text-slate-400 hover:text-slate-600 text-2xl leading-none font-bold">&times;</button>
+            </div>
+            
+            <form onsubmit="handleSaveLink(event)" class="space-y-4">
+                <input type="hidden" id="edit-link-id" value="">
+                
+                <!-- 아이콘 선택기 -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">1. 귀여운 아이콘 선택</label>
+                    <div id="emoji-picker" class="grid grid-cols-6 gap-2 bg-sky-50 p-2.5 rounded-2xl border border-sky-100 mb-2">
+                        <!-- 자바스크립트로 이모지 버튼 렌더링 -->
+                    </div>
+                    <input type="text" id="selected-emoji" value="🔬" maxlength="4" placeholder="이모지 직접 입력"
+                        class="w-full px-3 py-1.5 rounded-xl border border-sky-200 text-center text-xl focus:border-sky-500 focus:outline-none">
+                </div>
+
+                <!-- 학년 / 분류 선택 -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">2. 학년 또는 분류</label>
+                    <select id="link-category" class="w-full px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-medium">
+                        <option value="3학년">🌱 3학년</option>
+                        <option value="4학년">🧲 4학년</option>
+                        <option value="5학년">🧪 5학년</option>
+                        <option value="6학년">🚀 6학년</option>
+                        <option value="과학놀이">🎮 과학놀이</option>
+                    </select>
+                </div>
+
+                <!-- 사이트 제목 -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">3. 사이트 이름 (학생들에게 보일 제목)</label>
+                    <input type="text" id="link-title" required placeholder="예: 태양계 행성 크기 비교하기"
+                        class="w-full px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none">
+                </div>
+
+                <!-- 사이트 주소(URL) -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">4. 연결할 인터넷 주소 (URL)</label>
+                    <input type="text" id="link-url" required placeholder="https://..."
+                        class="w-full px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none text-sm">
+                </div>
+
+                <!-- 짧은 설명 -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">5. 간단한 안내 문구</label>
+                    <input type="text" id="link-desc" required maxlength="60" placeholder="예: 행성을 클릭해서 특징을 관찰해 보자!"
+                        class="w-full px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none text-sm">
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeModal('add-modal')" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition">취소</button>
+                    <button type="submit" id="save-link-btn" class="flex-1 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-jua text-lg shadow-md transition">
+                        저장하기 🚀
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. 홈페이지 제목 수정 모달 -->
+    <div id="title-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-amber-200">
+            <h3 class="font-jua text-2xl text-slate-800 mb-1">✏️ 홈페이지 제목 바꾸기</h3>
+            <p class="text-xs text-slate-500 mb-3">원하시는 과학 교실 제목으로 자유롭게 수정할 수 있습니다.</p>
+            <form onsubmit="handleUpdateTitle(event)">
+                <input type="text" id="new-title-input" required maxlength="30"
+                    class="w-full px-4 py-3 rounded-2xl border-2 border-amber-300 focus:border-amber-500 focus:outline-none font-jua text-xl text-sky-900 mb-4">
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('title-modal')" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">취소</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-white font-jua text-lg shadow">저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. 커스텀 삭제 확인 모달 -->
+    <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-rose-200 text-center">
+            <div class="w-14 h-14 bg-rose-100 text-3xl rounded-full flex items-center justify-center mx-auto mb-3">🗑️</div>
+            <h3 class="font-jua text-2xl text-slate-800 mb-1">이 카드를 삭제할까요?</h3>
+            <p id="delete-target-name" class="text-sm text-slate-500 mb-5">삭제한 카드는 다시 복구할 수 없습니다.</p>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('delete-modal')" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">취소</button>
+                <button type="button" onclick="confirmDeleteLink()" class="flex-1 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-jua text-lg shadow">삭제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. 커스텀 알림 토스트 메시지 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white px-6 py-3 rounded-full shadow-lg font-medium text-sm transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+        알림 메시지
+    </div>
+
+    <!-- 애플리케이션 스크립트 -->
+    <script>
+        // ==========================================
+        // 1. 초기 샘플 데이터 & 비밀번호 설정
+        // ==========================================
+        const STUDENT_PIN = '0001';      // 학생 출입 비밀번호
+        const TEACHER_PIN = '90620816';  // 선생님 관리자 비밀번호
+
+        const DEFAULT_LINKS = [
+            {
+                id: 'link-1',
+                emoji: '🌱',
+                category: '3학년',
+                title: '한눈에 보는 식물의 한살이',
+                url: 'https://www.scienceall.com',
+                desc: '씨앗이 싹트고 자라서 꽃이 피는 과정을 관찰해 보자!'
+            },
+            {
+                id: 'link-2',
+                emoji: '🧲',
+                category: '4학년',
+                title: '자석의 성질 가상 실험실',
+                url: 'https://phet.colorado.edu/ko/',
+                desc: 'N극과 S극이 서로 밀고 당기는 힘을 직접 실험해 보세요.'
+            },
+            {
+                id: 'link-3',
+                emoji: '🧪',
+                category: '5학년',
+                title: '용해와 용액 탐구 놀이터',
+                url: 'https://www.scienceall.com',
+                desc: '설탕과 소금이 물에 녹는 모습을 자세히 살펴보자!'
+            },
+            {
+                id: 'link-4',
+                emoji: '🚀',
+                category: '6학년',
+                title: '태양계 행성 탐험하기',
+                url: 'https://eyes.nasa.gov/apps/solar-system/',
+                desc: '수성부터 해왕성까지 우주선을 타고 여행해 볼까요?'
+            },
+            {
+                id: 'link-5',
+                emoji: '🎮',
+                category: '과학놀이',
+                title: '도전! 초등 과학 퀴즈왕',
+                url: 'https://www.kahoot.it',
+                desc: '배운 내용을 재미있는 퀴즈 게임으로 복습해 봅시다!'
+            }
+        ];
+
+        const EMOJI_LIST = [
+            '🔬', '🧪', '🔭', '🚀', '🪐', '🌱',
+            '🧲', '⚡', '🦖', '🌍', '💧', '🔥',
+            '🧬', '🤖', '🌈', '🔍', '💡', '🎮'
+        ];
+
+        // ==========================================
+        // 2. 상태 관리 및 안전한 스토리지 래퍼
+        // ==========================================
+        let links = [];
+        let siteTitle = '우리들의 신나는 과학 교실 🔬';
+        let currentCategory = '전체';
+        let isTeacherMode = false;
+        let currentGatewayRole = 'student';
+        let deleteTargetId = null;
+
+        // 샌드박스/미리보기 환경에서도 에러가 나지 않도록 안전한 저장소 처리
+        const safeStorage = {
+            get(key) {
+                try {
+                    return window.localStorage.getItem(key);
+                } catch (e) {
+                    return null;
+                }
+            },
+            set(key, value) {
+                try {
+                    window.localStorage.setItem(key, value);
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+        };
+
+        // 초기 데이터 로드
+        function initApp() {
+            const savedTitle = safeStorage.get('science_portal_title');
+            if (savedTitle) {
+                siteTitle = savedTitle;
+            }
+            document.getElementById('gateway-title').textContent = siteTitle;
+            document.getElementById('site-title').textContent = siteTitle;
+
+            const savedLinks = safeStorage.get('science_portal_links');
+            if (savedLinks) {
+                try {
+                    const parsed = JSON.parse(savedLinks);
+                    links = Array.isArray(parsed) ? parsed : [...DEFAULT_LINKS];
+                } catch (e) {
+                    links = [...DEFAULT_LINKS];
+                }
+            } else {
+                links = [...DEFAULT_LINKS];
+            }
+
+            renderEmojiPicker();
+            renderCards();
+        }
+
+        function persistData() {
+            const ok = safeStorage.set('science_portal_links', JSON.stringify(links));
+            safeStorage.set('science_portal_title', siteTitle);
+            const statusEl = document.getElementById('storage-status');
+            if (statusEl) {
+                statusEl.textContent = ok ? '자동 저장됨' : '임시 저장됨 (미리보기)';
+            }
+        }
+
+        // ==========================================
+        // 3. 첫 화면 (출입 게이트웨이) 로직
+        // ==========================================
+        function switchGatewayRole(role) {
+            currentGatewayRole = role;
+            const tabStudent = document.getElementById('tab-student');
+            const tabTeacher = document.getElementById('tab-teacher');
+            const labelEl = document.getElementById('gateway-input-label');
+            const inputEl = document.getElementById('gateway-password');
+            const submitBtn = document.getElementById('gateway-submit-btn');
+            const errorEl = document.getElementById('gateway-error');
+
+            errorEl.classList.add('hidden');
+            inputEl.value = '';
+            inputEl.focus();
+
+            if (role === 'student') {
+                tabStudent.className = 'py-3 px-3 rounded-xl font-jua text-lg transition-all flex items-center justify-center gap-1.5 bg-white text-sky-700 shadow-md';
+                tabTeacher.className = 'py-3 px-3 rounded-xl font-jua text-lg transition-all flex items-center justify-center gap-1.5 text-sky-600/80 hover:text-sky-800';
+                labelEl.textContent = '우리 반 과학실 출입 비밀번호를 입력해 주세요';
+                inputEl.placeholder = '비밀번호 4자리';
+                submitBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-jua text-xl shadow-lg shadow-sky-200 transition transform active:scale-98 flex items-center justify-center gap-2';
+                submitBtn.innerHTML = '<span>과학 교실 문 열기</span><span>🚀</span>';
+            } else {
+                tabTeacher.className = 'py-3 px-3 rounded-xl font-jua text-lg transition-all flex items-center justify-center gap-1.5 bg-white text-amber-700 shadow-md';
+                tabStudent.className = 'py-3 px-3 rounded-xl font-jua text-lg transition-all flex items-center justify-center gap-1.5 text-sky-600/80 hover:text-sky-800';
+                labelEl.textContent = '선생님 전용 관리자 비밀번호를 입력해 주세요';
+                inputEl.placeholder = '선생님 비밀번호 입력';
+                submitBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white font-jua text-xl shadow-lg shadow-amber-200 transition transform active:scale-98 flex items-center justify-center gap-2';
+                submitBtn.innerHTML = '<span>선생님 모드로 입장</span><span>👩‍🏫</span>';
+            }
+        }
+
+        function handleGatewayLogin(event) {
+            event.preventDefault();
+            const inputEl = document.getElementById('gateway-password');
+            const errorEl = document.getElementById('gateway-error');
+            const cardEl = document.getElementById('gateway-card');
+            const entered = inputEl.value.trim();
+
+            if (currentGatewayRole === 'student') {
+                if (entered === STUDENT_PIN) {
+                    enterClassroom(false);
+                } else {
+                    triggerGatewayError(cardEl, errorEl, inputEl);
+                }
+            } else {
+                if (entered === TEACHER_PIN) {
+                    enterClassroom(true);
+                } else {
+                    triggerGatewayError(cardEl, errorEl, inputEl);
+                }
+            }
+        }
+
+        function triggerGatewayError(cardEl, errorEl, inputEl) {
+            errorEl.classList.remove('hidden');
+            cardEl.classList.remove('animate-shake');
+            void cardEl.offsetWidth; // 리플로우 강제 실행으로 애니메이션 재시작
+            cardEl.classList.add('animate-shake');
+            inputEl.value = '';
+            inputEl.focus();
+        }
+
+        function enterClassroom(asTeacher) {
+            document.getElementById('gateway-view').classList.add('hidden');
+            document.getElementById('classroom-view').classList.remove('hidden');
+            document.getElementById('gateway-password').value = '';
+            document.getElementById('gateway-error').classList.add('hidden');
+
+            setTeacherMode(asTeacher);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function logoutToGateway() {
+            setTeacherMode(false);
+            document.getElementById('classroom-view').classList.add('hidden');
+            document.getElementById('gateway-view').classList.remove('hidden');
+            switchGatewayRole('student');
+        }
+
+        // ==========================================
+        // 4. 교실 내부 화면 & 선생님 모드 전환
+        // ==========================================
+        function setTeacherMode(enabled) {
+            isTeacherMode = enabled;
+            const teacherBar = document.getElementById('teacher-bar');
+            const editTitleBtn = document.getElementById('edit-title-btn');
+            const roleBadge = document.getElementById('current-role-badge');
+            const teacherBtnText = document.getElementById('teacher-btn-text');
+
+            if (enabled) {
+                teacherBar.classList.remove('hidden');
+                editTitleBtn.classList.remove('hidden');
+                roleBadge.textContent = '👩‍🏫 선생님 관리 중';
+                roleBadge.parentElement.classList.replace('text-sky-700', 'text-amber-800');
+                teacherBtnText.textContent = '학생 모드로 전환';
+            } else {
+                teacherBar.classList.add('hidden');
+                editTitleBtn.classList.add('hidden');
+                roleBadge.textContent = '🎒 학생 접속 중';
+                roleBadge.parentElement.classList.replace('text-amber-800', 'text-sky-700');
+                teacherBtnText.textContent = '선생님 관리';
+            }
+            renderCards();
+        }
+
+        function handleTeacherButtonClick() {
+            if (isTeacherMode) {
+                exitTeacherMode();
+            } else {
+                document.getElementById('pin-input').value = '';
+                document.getElementById('pin-error').classList.add('hidden');
+                openModal('pin-modal');
+                setTimeout(() => document.getElementById('pin-input').focus(), 100);
+            }
+        }
+
+        function verifyPin(event) {
+            event.preventDefault();
+            const pin = document.getElementById('pin-input').value.trim();
+            if (pin === TEACHER_PIN) {
+                closeModal('pin-modal');
+                setTeacherMode(true);
+                showToast('👩‍🏫 선생님 관리 모드가 활성화되었습니다!');
+            } else {
+                document.getElementById('pin-error').classList.remove('hidden');
+                document.getElementById('pin-input').value = '';
+                document.getElementById('pin-input').focus();
+            }
+        }
+
+        function exitTeacherMode() {
+            setTeacherMode(false);
+            showToast('🔒 학생 모드로 돌아왔습니다.');
+        }
+
+        // ==========================================
+        // 5. 카테고리 필터 & 카드 렌더링
+        // ==========================================
+        function filterCategory(category) {
+            currentCategory = category;
+            const buttons = document.querySelectorAll('.cat-btn');
+            buttons.forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = 'cat-btn active font-jua text-base sm:text-lg px-5 py-2.5 rounded-full shadow-md border-2 transition-all bg-sky-500 text-white border-sky-500 scale-105';
+                } else {
+                    btn.className = 'cat-btn font-jua text-base sm:text-lg px-5 py-2.5 rounded-full shadow-sm border-2 transition-all bg-white text-sky-700 border-sky-200 hover:bg-sky-50';
+                }
+            });
+            renderCards();
+        }
+
+        function getCategoryBadgeStyle(cat) {
+            switch (cat) {
+                case '3학년': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+                case '4학년': return 'bg-indigo-100 text-indigo-700 border-indigo-200';
+                case '5학년': return 'bg-amber-100 text-amber-800 border-amber-200';
+                case '6학년': return 'bg-purple-100 text-purple-700 border-purple-200';
+                case '과학놀이': return 'bg-rose-100 text-rose-700 border-rose-200';
+                default: return 'bg-sky-100 text-sky-700 border-sky-200';
+            }
+        }
+
+        function renderCards() {
+            const grid = document.getElementById('cards-grid');
+            const emptyState = document.getElementById('empty-state');
+            grid.innerHTML = '';
+
+            const filtered = currentCategory === '전체'
+                ? links
+                : links.filter(item => item.category === currentCategory);
+
+            if (filtered.length === 0 && !isTeacherMode) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            // 선생님 모드일 때 첫 번째 자리에 '새 링크 추가' 점선 카드 표시
+            if (isTeacherMode) {
+                const addCard = document.createElement('button');
+                addCard.type = 'button';
+                addCard.onclick = openAddModal;
+                addCard.className = 'science-card min-h-[210px] rounded-3xl border-4 border-dashed border-sky-300 bg-white/70 hover:bg-white p-6 flex flex-col items-center justify-center text-center group cursor-pointer';
+                addCard.innerHTML = `
+                    <div class="w-16 h-16 rounded-full bg-sky-100 group-hover:bg-sky-200 text-sky-600 flex items-center justify-center text-3xl mb-3 transition">
+                        ➕
+                    </div>
+                    <span class="font-jua text-xl text-sky-800">새 수업 링크 추가</span>
+                    <span class="text-xs text-slate-500 mt-1">여기를 눌러 새 사이트를 등록하세요</span>
+                `;
+                grid.appendChild(addCard);
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'science-card relative bg-white rounded-3xl p-6 shadow-md border-2 border-sky-100 flex flex-col justify-between';
+
+                const badgeClass = getCategoryBadgeStyle(item.category);
+
+                // 선생님 모드 수정/삭제 컨트롤 버튼
+                const adminControls = isTeacherMode ? `
+                    <div class="flex items-center gap-1.5 mt-4 pt-3 border-t border-slate-100">
+                        <button type="button" onclick="openEditModal('${item.id}')" class="flex-1 py-1.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs transition">
+                            ✏️ 수정
+                        </button>
+                        <button type="button" onclick="openDeleteModal('${item.id}')" class="flex-1 py-1.5 px-3 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs transition">
+                            🗑️ 삭제
+                        </button>
+                    </div>
+                ` : '';
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div class="w-16 h-16 rounded-2xl bg-sky-50 border-2 border-sky-100 flex items-center justify-center text-4xl shadow-inner">
+                                ${escapeHtml(item.emoji)}
+                            </div>
+                            <span class="text-xs font-bold px-3 py-1 rounded-full border ${badgeClass}">
+                                ${escapeHtml(item.category)}
+                            </span>
+                        </div>
+                        <h3 class="font-jua text-xl sm:text-2xl text-slate-800 mb-2 leading-snug">
+                            ${escapeHtml(item.title)}
+                        </h3>
+                        <p class="text-sm text-slate-500 leading-relaxed mb-5">
+                            ${escapeHtml(item.desc)}
+                        </p>
+                    </div>
+                    <div>
+                        <a href="${escapeHtml(formatUrl(item.url))}" target="_blank" rel="noopener noreferrer"
+                            class="w-full py-3 px-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-jua text-lg shadow-sm shadow-sky-200 flex items-center justify-center gap-2 transition">
+                            <span>들어가기</span>
+                            <span>🚀</span>
+                        </a>
+                        ${adminControls}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 6. 링크 추가 / 수정 / 삭제 & 제목 변경 모달
+        // ==========================================
+        function renderEmojiPicker() {
+            const picker = document.getElementById('emoji-picker');
+            picker.innerHTML = '';
+            EMOJI_LIST.forEach(emoji => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = emoji;
+                btn.className = 'text-2xl p-1.5 rounded-xl hover:bg-white hover:shadow-sm transition';
+                btn.onclick = () => {
+                    document.getElementById('selected-emoji').value = emoji;
+                };
+                picker.appendChild(btn);
+            });
+        }
+
+        function openAddModal() {
+            document.getElementById('modal-form-title').textContent = '✨ 새 수업 링크 올리기';
+            document.getElementById('edit-link-id').value = '';
+            document.getElementById('selected-emoji').value = '🔬';
+            document.getElementById('link-category').value = currentCategory === '전체' ? '3학년' : currentCategory;
+            document.getElementById('link-title').value = '';
+            document.getElementById('link-url').value = '';
+            document.getElementById('link-desc').value = '';
+            openModal('add-modal');
+        }
+
+        function openEditModal(id) {
+            const target = links.find(item => item.id === id);
+            if (!target) return;
+
+            document.getElementById('modal-form-title').textContent = '✏️ 수업 링크 수정하기';
+            document.getElementById('edit-link-id').value = target.id;
+            document.getElementById('selected-emoji').value = target.emoji;
+            document.getElementById('link-category').value = target.category;
+            document.getElementById('link-title').value = target.title;
+            document.getElementById('link-url').value = target.url;
+            document.getElementById('link-desc').value = target.desc;
+            openModal('add-modal');
+        }
+
+        function handleSaveLink(event) {
+            event.preventDefault();
+            const editId = document.getElementById('edit-link-id').value;
+            const emoji = document.getElementById('selected-emoji').value.trim() || '🔬';
+            const category = document.getElementById('link-category').value;
+            const title = document.getElementById('link-title').value.trim();
+            const url = formatUrl(document.getElementById('link-url').value.trim());
+            const desc = document.getElementById('link-desc').value.trim();
+
+            if (editId) {
+                const index = links.findIndex(item => item.id === editId);
+                if (index !== -1) {
+                    links[index] = { id: editId, emoji, category, title, url, desc };
+                }
+                showToast('✅ 수업 링크가 수정되었습니다!');
+            } else {
+                const newLink = {
+                    id: 'link-' + Date.now(),
+                    emoji,
+                    category,
+                    title,
+                    url,
+                    desc
+                };
+                links.unshift(newLink);
+                showToast('🎉 새 수업 링크가 등록되었습니다!');
+            }
+
+            persistData();
+            closeModal('add-modal');
+            renderCards();
+        }
+
+        function openDeleteModal(id) {
+            const target = links.find(item => item.id === id);
+            if (!target) return;
+            deleteTargetId = id;
+            document.getElementById('delete-target-name').textContent = `"${target.title}" 카드를 정말 삭제할까요?`;
+            openModal('delete-modal');
+        }
+
+        function confirmDeleteLink() {
+            if (!deleteTargetId) return;
+            links = links.filter(item => item.id !== deleteTargetId);
+            deleteTargetId = null;
+            persistData();
+            closeModal('delete-modal');
+            renderCards();
+            showToast('🗑️ 카드가 삭제되었습니다.');
+        }
+
+        function openTitleModal() {
+            document.getElementById('new-title-input').value = siteTitle;
+            openModal('title-modal');
+        }
+
+        function handleUpdateTitle(event) {
+            event.preventDefault();
+            const newTitle = document.getElementById('new-title-input').value.trim();
+            if (!newTitle) return;
+
+            siteTitle = newTitle;
+            document.getElementById('site-title').textContent = siteTitle;
+            document.getElementById('gateway-title').textContent = siteTitle;
+            document.title = siteTitle;
+
+            persistData();
+            closeModal('title-modal');
+            showToast('✨ 홈페이지 제목이 변경되었습니다!');
+        }
+
+        // ==========================================
+        // 7. 유틸리티 함수
+        // ==========================================
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function formatUrl(url) {
+            if (!url) return '#';
+            if (!/^https?:\/\//i.test(url)) {
+                return 'https://' + url;
+            }
+            return url;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2500);
+        }
+
+        // 페이지 로드 시 초기화 실행
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
